@@ -46,3 +46,21 @@ TaskFlow consulta `GET https://jsonplaceholder.typicode.com/todos?userId=2` medi
 La respuesta contiene `userId`, `id`, `title` y `completed`. `Task.fromJson` transforma `completed` en `isCompleted` y completa los campos ausentes con `Sin descripci?n (API)` y `Sin prioridad (API)`.
 
 El servicio obtiene y convierte los datos de forma as?ncrona; el repositorio los entrega al ViewModel, que actualiza las pantallas. Marcar una tarea como completada o pendiente solo cambia el estado local en memoria: no se env?a a la API y se pierde al volver a cargar las tareas.
+
+### Estados de carga y evidencia
+
+La pantalla de tareas muestra un indicador mientras espera la respuesta, la lista cuando la API devuelve tareas, un mensaje para una lista vacia y un mensaje de error con la accion **Reintentar** si falla la solicitud. En el estado vacio se puede volver a consultar con **Actualizar**. La lista tambien permite actualizar deslizando hacia abajo o con el boton de recarga.
+
+Para reproducir los estados con la API:
+
+1. **Lista (exito):** dejé `userId` en `2` en `TaskApiService` y abrí la app con conexion a internet.
+2. **Vacio:** cambié temporalmente `userId` a `9999` y vuelví a cargar la app; la API de ejemplo no tiene tareas para ese usuario y mostró el mensaje de vacío.
+3. **Error y reintento:** desconecté el internet y vuelví a cargar para ver el error. Sin cerrar la app, restauré  la conexion y toqué el botoón  **Reintentar**; la lista apareció..
+
+Las capturas de referencia se guardan en `docs/screenshots/`. La lista muestra la respuesta remota; las pantallas vacia y de error se provocan siguiendo los pasos anteriores.
+
+- Lista: [docs/screenshots/task-list.png](docs/screenshots/task-list.png)
+- Vacio: [docs/screenshots/task-empty.png](docs/screenshots/task-empty.png)
+- Error: [docs/screenshots/task-error.png](docs/screenshots/task-error.png)
+
+Ejecuta `flutter test test/widget_test.dart` para validar carga, lista, vacio, detalle y reintento. La prueba de reintento provoca un fallo y recupera la lista pulsando **Reintentar** dentro de la misma app. Para volver a tomar las capturas, ejecuta la app con `flutter run -d chrome` y usa las instrucciones anteriores para reproducir cada estado.
