@@ -22,7 +22,7 @@ userId (entero que identifica al usuario de prueba).
 
 ### Pantallas previstas
 Lista: tarjetas de tareas y acción para crear.
-Detalle: información completa y futuras acciones de editar o eliminar.
+Detalle: información completa con acciones para editar el título y eliminar.
 Formulario: campos de título, descripción y prioridad.
 
 ### Requisitos no funcionales
@@ -36,8 +36,7 @@ POST /tasks       crear tarea
 PATCH /tasks/:id  actualizar tarea
 DELETE /tasks/:id eliminar tarea
 
-La API concreta se elegirá después. Estas rutas son requisitos, no
-direcciones de un servidor ya conectado.
+Este contrato expresa las operaciones del dominio. La implementación actual las conecta con las rutas /todos de JSONPlaceholder.
 
 ### API de tareas
 
@@ -46,6 +45,14 @@ TaskFlow consulta `GET https://jsonplaceholder.typicode.com/todos?userId=2` medi
 La respuesta contiene `userId`, `id`, `title` y `completed`. `Task.fromJson` transforma `completed` en `isCompleted` y completa los campos ausentes con `Sin descripci?n (API)` y `Sin prioridad (API)`.
 
 El servicio obtiene y convierte los datos de forma as?ncrona; el repositorio los entrega al ViewModel, que actualiza las pantallas. Marcar una tarea como completada o pendiente solo cambia el estado local en memoria: no se env?a a la API y se pierde al volver a cargar las tareas.
+
+### Escrituras de prueba
+
+Para crear, TaskFlow envía `POST /todos` con `title`, `completed` y `userId`.
+Para editar el título, envía `PATCH /todos/:id` con `title` y `completed`. Para eliminar, usa `DELETE /todos/:id`.
+La descripción y la prioridad se conservan en el modelo local porque la API de práctica no incluye esos campos.
+
+**JSONPlaceholder simula las escrituras:** responde a POST, PATCH y DELETE, pero no persiste los cambios en su colección. La app refleja cada operación en la lista en memoria después de recibir una respuesta exitosa; al recargar, GET vuelve a entregar los datos originales. Por eso, las capturas de antes y después muestran el resultado durante la sesión, no una escritura permanente en el servidor.
 
 ### Estados de carga y evidencia
 

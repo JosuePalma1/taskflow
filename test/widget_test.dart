@@ -107,7 +107,7 @@ void main() {
 
     await tester.tap(find.text('Guardar'));
     await tester.pumpAndSettle();
-    expect(find.text('Borrador recibido: Preparar entrega'), findsOneWidget);
+    expect(find.text('Tarea creada'), findsOneWidget);
   });
 
   testWidgets('Cancelar vuelve a la lista sin mensaje', (tester) async {
@@ -244,6 +244,25 @@ class _SequenceTaskRepository implements TaskRepository {
 
   @override
   Future<List<Task>> getTasks() => _responses.removeAt(0)();
+
+  @override
+  Future<Task> createTask(
+    String title,
+    String description,
+    String priority,
+  ) async {
+    throw UnimplementedError('Create is not used by this test repository.');
+  }
+
+  @override
+  Future<void> updateTask(Task task) async {
+    throw UnimplementedError('Update is not used by this test repository.');
+  }
+
+  @override
+  Future<void> deleteTask(int id) async {
+    throw UnimplementedError('Delete is not used by this test repository.');
+  }
 
   @override
   void save(Task task) {}
