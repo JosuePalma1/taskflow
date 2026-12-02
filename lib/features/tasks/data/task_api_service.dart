@@ -19,7 +19,7 @@ class TaskApiService {
 
   Future<List<Task>> getTasks() async {
     final response = await _dio.get<List<dynamic>>(
-      '/todos',
+      '/ruta-inexistente',
       queryParameters: {'userId': userId},
     );
 

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import 'tasks_view_model.dart';
 
 const _priorities = ['Alta', 'Media', 'Baja'];
 
@@ -49,8 +52,10 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     setState(() => _dueDate = DateUtils.dateOnly(selectedDate));
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    final viewModel = context.read<TasksViewModel>();
+    if (viewModel.isSaving) return;
 
     final draft = TaskDraft(
       _title.text.trim(),
@@ -58,11 +63,26 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
       _priority!,
       dueDate: _dueDate,
     );
-    context.pop(draft);
+
+    try {
+      await viewModel.createTask(
+        draft.title,
+        draft.description,
+        draft.priority,
+      );
+      if (mounted) context.pop(draft);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No se pudo crear la tarea')),
+        );
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final isSaving = context.watch<TasksViewModel>().isSaving;
     final dueDateLabel = _dueDate == null
         ? 'Sin fecha límite seleccionada.'
         : 'Fecha límite: ${MaterialLocalizations.of(context).formatMediumDate(_dueDate!)}';
@@ -120,13 +140,15 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
               validator: (value) => _priorities.contains(value)
                   ? null
                   : 'Selecciona una prioridad para continuar.',
-              onChanged: (value) => setState(() => _priority = value),
+              onChanged: isSaving
+                  ? null
+                  : (value) => setState(() => _priority = value),
             ),
             const SizedBox(height: 16),
             Text(dueDateLabel),
             const SizedBox(height: 8),
             OutlinedButton.icon(
-              onPressed: _selectDueDate,
+              onPressed: isSaving ? null : _selectDueDate,
               icon: const Icon(Icons.calendar_today),
               label: Text(
                 _dueDate == null
@@ -136,7 +158,9 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
             ),
             if (_dueDate != null)
               TextButton.icon(
-                onPressed: () => setState(() => _dueDate = null),
+                onPressed: isSaving
+                    ? null
+                    : () => setState(() => _dueDate = null),
                 icon: const Icon(Icons.close),
                 label: const Text('Quitar fecha'),
               ),
@@ -145,15 +169,30 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
               children: [
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: () => context.pop(),
+                    onPressed: isSaving ? null : () => context.pop(),
                     child: const Text('Cancelar'),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: FilledButton(
-                    onPressed: _submit,
-                    child: const Text('Guardar'),
+                    onPressed: isSaving ? null : _submit,
+                    child: isSaving
+                        ? const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SizedBox.square(
+                                dimension: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                              SizedBox(width: 8),
+                              Text('Guardando...'),
+                            ],
+                          )
+                        : const Text('Guardar'),
                   ),
                 ),
               ],

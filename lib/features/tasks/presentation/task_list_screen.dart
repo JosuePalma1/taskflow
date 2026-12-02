@@ -18,7 +18,7 @@ class TaskListScreen extends StatelessWidget {
         actions: [
           IconButton(
             tooltip: 'Actualizar tareas',
-            onPressed: viewModel.isLoading
+            onPressed: viewModel.isLoading || viewModel.isSaving
                 ? null
                 : () => context.read<TasksViewModel>().loadTasks(),
             icon: const Icon(Icons.refresh),
@@ -27,27 +27,15 @@ class TaskListScreen extends StatelessWidget {
       ),
       body: _buildBody(context, viewModel),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () async {
-          final draft = await context.push<TaskDraft>('/new');
-          if (!context.mounted || draft == null) return;
-          try {
-            await context.read<TasksViewModel>().createTask(
-              draft.title,
-              draft.description,
-              draft.priority,
-            );
-            if (context.mounted) {
-              ScaffoldMessenger.of(context)
-                  .showSnackBar(const SnackBar(content: Text('Tarea creada')));
-            }
-          } catch (_) {
-            if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('No se pudo crear la tarea')),
-              );
-            }
-          }
-        },
+        onPressed: viewModel.isLoading || viewModel.isSaving
+            ? null
+            : () async {
+                final draft = await context.push<TaskDraft>('/new');
+                if (!context.mounted || draft == null) return;
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(const SnackBar(content: Text('Tarea creada')));
+              },
         icon: const Icon(Icons.add),
         label: const Text('Nueva tarea'),
       ),
