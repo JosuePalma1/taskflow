@@ -29,7 +29,7 @@ class TasksViewModel extends ChangeNotifier {
       errorMessage = failure.message;
     } catch (error) {
       _tasks = [];
-      errorMessage = 'Ocurrió un problema inesperado.';
+      errorMessage = 'No se pudieron cargar las tareas.';
       debugPrint('Error inesperado: $error');
     } finally {
       isLoading = false;
