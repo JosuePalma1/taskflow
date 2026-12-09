@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -156,6 +157,96 @@ void main() {
     expect(find.text('Mis tareas'), findsOneWidget);
   });
 
+  testWidgets('muestra cero coincidencias y permite limpiar filtros', (
+    tester,
+  ) async {
+    await _pumpApp(tester, [
+      () async => [_task],
+    ]);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'sin coincidencias');
+    await tester.pumpAndSettle();
+
+    expect(find.text('No hay resultados para estos filtros.'), findsOneWidget);
+    expect(find.text(_task.title), findsNothing);
+
+    await tester.tap(find.text('Limpiar filtros'));
+    await tester.pumpAndSettle();
+
+    expect(find.text(_task.title), findsOneWidget);
+    expect(find.text('No hay resultados para estos filtros.'), findsNothing);
+  });
+
+  testWidgets(
+    'mantiene textos y acciones visibles con texto grande en Android',
+    (tester) async {
+      final originalPlatform = debugDefaultTargetPlatformOverride;
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      try {
+        await _pumpApp(tester, [
+          () async => [_task],
+          () async => <Task>[],
+          () => Future<List<Task>>.error(StateError('sin conexión')),
+          () async => [_task],
+        ]);
+        await tester.pumpAndSettle();
+
+        _expectVisible(tester, find.text('Mis tareas'));
+        _expectVisible(tester, find.text(_task.title));
+        _expectVisible(tester, find.text('Nueva tarea'));
+        _expectVisible(tester, find.byTooltip('Actualizar tareas'));
+        _expectVisible(tester, find.byTooltip('Configuración'));
+
+        await tester.tap(find.text(_task.title));
+        await tester.pumpAndSettle();
+        _expectVisible(tester, find.text('Detalle de tarea'));
+        _expectVisible(tester, find.text(_task.title));
+        _expectVisible(tester, find.byTooltip('Editar título'));
+        _expectVisible(tester, find.byTooltip('Eliminar tarea'));
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+
+        await tester.enterText(find.byType(TextField), 'sin coincidencias');
+        await tester.pumpAndSettle();
+        _expectVisible(
+          tester,
+          find.text('No hay resultados para estos filtros.'),
+        );
+        _expectVisible(tester, find.text('Limpiar filtros'));
+
+        await tester.tap(find.text('Limpiar filtros'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Actualizar tareas'));
+        await tester.pumpAndSettle();
+        _expectVisible(
+          tester,
+          find.text('Todavía no hay tareas para mostrar.'),
+        );
+        _expectVisible(tester, find.text('Actualizar'));
+
+        await tester.tap(find.text('Actualizar'));
+        await tester.pumpAndSettle();
+        _expectVisible(tester, find.text('No se pudieron cargar las tareas.'));
+        _expectVisible(tester, find.text('Reintentar'));
+
+        await tester.tap(find.text('Reintentar'));
+        await tester.pumpAndSettle();
+        _expectVisible(tester, find.text(_task.title));
+        expect(tester.takeException(), isNull);
+      } finally {
+        debugDefaultTargetPlatformOverride = originalPlatform;
+      }
+    },
+  );
+
   testWidgets('muestra carga y luego la lista recibida', (tester) async {
     final response = Completer<List<Task>>();
     await _pumpApp(tester, [() => response.future]);
@@ -235,6 +326,16 @@ Future<void> _pumpLocalApp(WidgetTester tester) async {
     ),
   );
   await tester.pumpAndSettle();
+}
+
+void _expectVisible(WidgetTester tester, Finder finder) {
+  expect(finder, findsOneWidget);
+  final rect = tester.getRect(finder);
+  final screenSize = tester.view.physicalSize / tester.view.devicePixelRatio;
+  expect(rect.left, greaterThanOrEqualTo(0));
+  expect(rect.top, greaterThanOrEqualTo(0));
+  expect(rect.right, lessThanOrEqualTo(screenSize.width));
+  expect(rect.bottom, lessThanOrEqualTo(screenSize.height));
 }
 
 class _SequenceTaskRepository implements TaskRepository {
