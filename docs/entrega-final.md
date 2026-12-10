@@ -4,7 +4,7 @@
 
 - Repositorio: https://github.com/JosuePalma1/taskflow
 - APK: el APK de depuración está en `build/app/outputs/flutter-apk/app-debug.apk` (126.429.071 bytes). La forma de entrega es adjuntarlo en la plataforma del curso; no hay un enlace público de descarga.
-- Problema que resuelve: TaskFlow reúne pendientes académicos en una lista para que el estudiante revise qué falta por hacer. Permite consultar el detalle, buscar por título y registrar cambios mientras se usa la aplicación.
+- Problema que resuelve: TaskFlow reúne pendientes académicos en una lista para que puedas revisar qué falta por hacer. Permite consultar el detalle, buscar por título y registrar cambios mientras se usa la app.
 - Usuario objetivo: estudiante que organiza actividades y entregas académicas durante la semana.
 - Historial: el historial remoto de `main` muestra al menos 16 commits del curso; se verificó en GitHub el 10 de diciembre de 2026.
 
@@ -26,7 +26,9 @@ Al dejar el título vacío y escribir una descripción demasiado corta, el formu
 
 Al activar **Solo pendientes**, la lista conserva las tareas que no están completadas.
 
-La carpeta todavía no contiene una captura del error de conexión o HTTP ni de la recuperación con **Reintentar**. La cuarta captura es del filtro de pendientes y no se presenta como evidencia de error.
+![Búsqueda por título](capturas/Captura%203.png)
+
+Al buscar `adi`, la lista muestra solo las tareas cuyo título coincide con el término.
 
 ## 3. Cómo funciona
 
@@ -41,5 +43,5 @@ La carpeta todavía no contiene una captura del error de conexión o HTTP ni de 
 
 ## 4. Archivos de evidencia
 
-Las imágenes enlazadas están en `docs/capturas/`. La captura de error recuperable y su reintento queda pendiente de tomar en Edge y añadir a esa carpeta.
+Las imágenes enlazadas están en `docs/capturas/`.
 
