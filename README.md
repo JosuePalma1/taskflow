@@ -145,9 +145,13 @@ DELETE /tasks/:id    eliminar tarea
 - [ ] Confirmar en Edge que la app inicia, consulta la API real y muestra la lista. El test del servicio valida `GET /todos?userId=2` con un adaptador simulado.
 - [x] Lista y detalle muestran la tarea seleccionada; hay pruebas de widgets para ambos.
 - [x] Formulario valida los campos y Cancelar vuelve sin crear ni mostrar éxito.
-- [ ] Crear, editar y eliminar actualizan la lista y muestran un mensaje de éxito o error; la última prueba de edición/eliminación falló y falta confirmarlo.
+- [x] Las pruebas de widgets verifican la creación, la edición y la eliminación, así como los mensajes cuando falla una escritura.
 - [x] Reintentar recupera una carga fallida; la prueba simula el fallo y la respuesta posterior.
 - [x] Búsqueda, filtro de pendientes y preferencias funcionan; las pruebas cubren filtros y lectura/guardado del nombre.
-- [ ] `flutter analyze`: pendiente de repetir; el intento del 10 de diciembre de 2026 no terminó en el entorno de revisión.
-- [ ] `flutter test`: la última ejecución completa recuperada tuvo 23 pruebas aprobadas y 1 fallida (`editar actualiza y eliminar confirma en la lista`); el intento del 10 de diciembre de 2026 no terminó.
+- [x] `flutter analyze` terminó sin problemas.
+- [x] `flutter test` aprobó las 24 pruebas.
 - [ ] Evidencia manual en Edge: capturas de los errores de conexión y HTTP y de ambas recuperaciones.
+
+## Entrega final
+
+Consulta la [presentación escrita](docs/entrega-final.md) para ver las capturas y descargar el APK release.

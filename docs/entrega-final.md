@@ -2,46 +2,34 @@
 
 ## 1. Proyecto
 
-- Repositorio: https://github.com/JosuePalma1/taskflow
-- APK: el APK de depuración está en `build/app/outputs/flutter-apk/app-debug.apk` (126.429.071 bytes). La forma de entrega es adjuntarlo en la plataforma del curso; no hay un enlace público de descarga.
-- Problema que resuelve: TaskFlow reúne pendientes académicos en una lista para que puedas revisar qué falta por hacer. Permite consultar el detalle, buscar por título y registrar cambios mientras se usa la app.
-- Usuario objetivo: estudiante que organiza actividades y entregas académicas durante la semana.
-- Historial: el historial remoto de `main` muestra al menos 16 commits del curso; se verificó en GitHub el 10 de diciembre de 2026.
+- Repositorio de [TaskFlow](https://github.com/JosuePalma1/taskflow).
+- APK para Android disponible en la [publicación de la entrega final](https://github.com/JosuePalma1/taskflow/releases/tag/entrega-final).
+- TaskFlow reúne pendientes académicos para que el estudiante sepa qué le falta por hacer. Permite consultar detalles, buscar por título y actualizar el estado de las tareas.
+- Está dirigida a estudiantes que organizan actividades y entregas durante la semana.
+- El historial de la rama `main` contiene al menos 16 commits.
 
 ## 2. Resultado de la aplicación
 
-![Listado de tareas](capturas/01-lista.png)
+![Listado remoto de tareas](capturas/01-lista.png)
 
-La lista presenta tareas recibidas de la API con su estado y prioridad.
+Al abrir TaskFlow, la lista muestra las tareas de la API con su estado y prioridad.
 
-![Detalle de una tarea](capturas/Captura%201.png)
+![Detalle de una tarea](capturas/02-detalle.png)
 
-El detalle de muestra presenta “Leer documentación”, su descripción, prioridad Alta y estado pendiente; esta captura corresponde a datos locales de ejemplo con `userId = 1`, mientras que la lista remota actual consulta `userId = 2`.
+Al seleccionar una tarea, el detalle muestra su título, prioridad y estado, además de las acciones para editar, eliminar o cambiar su estado.
 
-![Formulario con validación](capturas/Captura%202.png)
+![Formulario y validación](capturas/03-formulario.png)
 
-Al dejar el título vacío y escribir una descripción demasiado corta, el formulario muestra sus mensajes de validación.
+Al pulsar **Guardar** con los campos obligatorios vacíos, el formulario muestra los mensajes de validación.
 
-![Filtro de tareas pendientes](capturas/Captura%204.png)
+![Error recuperable y botón Reintentar](capturas/04-error.png)
 
-Al activar **Solo pendientes**, la lista conserva las tareas que no están completadas.
-
-![Búsqueda por título](capturas/Captura%203.png)
-
-Al buscar `adi`, la lista muestra solo las tareas cuyo título coincide con el término.
+Al actualizar sin conexión, TaskFlow muestra el error y ofrece **Reintentar**. Al restablecer la conexión, esa acción vuelve a cargar la lista.
 
 ## 3. Cómo funciona
 
-- Arquitectura: Vista → `TasksViewModel` → `TaskRepository` → `RemoteTaskRepository` → `TaskApiService` → JSONPlaceholder.
-- Archivos para empezar: `lib/main.dart` configura el repositorio; `lib/app/taskflow_app.dart` define rutas; `lib/features/tasks/presentation/` contiene las pantallas y el ViewModel; `lib/features/tasks/data/` implementa repositorio y solicitudes; `lib/features/tasks/domain/task.dart` define el modelo.
-- API base: `https://jsonplaceholder.typicode.com`.
-- Endpoints utilizados: `GET /todos?userId=2` para listar, `POST /todos` para crear, `PATCH /todos/{id}` para editar y `DELETE /todos/{id}` para eliminar.
-- JSON remoto: `id` (entero), `title` (texto), `completed` (booleano) y `userId` (entero). `Task.fromJson` traduce `completed` a `isCompleted`. Descripción, prioridad y fecha límite son datos locales.
-- Flujo que muestra la evidencia: la lista se carga desde el endpoint GET; también se ven el detalle de una tarea de muestra, la validación del formulario y el filtro de pendientes. Las operaciones CRUD están conectadas al Service y al Repository; la última ejecución completa recuperada de las pruebas tuvo una prueba de widget fallida.
-- Pruebas: la última ejecución completa recuperada de `flutter test` terminó con 23 pruebas aprobadas y 1 fallida: `editar actualiza y eliminar confirma en la lista`, en `test/widget_test.dart`. Una nueva ejecución en esta preparación no produjo salida después de 90 segundos y se interrumpió. La última ejecución exitosa de `flutter analyze` registrada en el README informó cero problemas; la nueva ejecución tampoco produjo salida después de tres minutos y se interrumpió.
-- Limitación conocida: JSONPlaceholder simula las respuestas de `POST`, `PATCH` y `DELETE`; no conserva las escrituras. La aplicación refleja el resultado en memoria, pero una recarga vuelve a los datos originales del servidor.
-
-## 4. Archivos de evidencia
-
-Las imágenes enlazadas están en `docs/capturas/`.
-
+- Las pantallas usan `TasksViewModel` para gestionar la carga, los filtros y las operaciones. El ViewModel accede a `TaskRepository`, cuya implementación remota usa `TaskApiService` para consultar JSONPlaceholder.
+- La API base es `https://jsonplaceholder.typicode.com`. Se usa `GET /todos?userId=2` para listar, `POST /todos` para crear, `PATCH /todos/{id}` para actualizar y `DELETE /todos/{id}` para eliminar. El detalle se abre con la tarea ya cargada.
+- El APK release se instaló en un emulador Android 15. Se comprobó la carga de la lista, la apertura del detalle, el cambio de una tarea a completada, la validación del formulario y la recuperación con **Reintentar** al restablecer la conexión.
+- `flutter analyze` terminó sin problemas y las 24 pruebas de `flutter test` pasaron.
+- JSONPlaceholder simula las escrituras. TaskFlow refleja esos cambios en memoria y recupera los datos originales del servidor al recargar. La descripción, la prioridad y la fecha límite son campos locales.
