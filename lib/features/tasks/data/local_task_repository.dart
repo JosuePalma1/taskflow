@@ -67,7 +67,7 @@ class LocalTaskRepository implements TaskRepository {
       isCompleted: false,
       userId: 1,
     );
-    _tasks.add(task);
+    _tasks.insert(0, task);
     return task;
   }
 

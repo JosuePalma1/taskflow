@@ -97,7 +97,7 @@ class TasksViewModel extends ChangeNotifier {
         description,
         priority,
       );
-      _tasks = [..._tasks, created];
+      _tasks = [created, ..._tasks];
     } finally {
       isSaving = false;
       notifyListeners();

@@ -109,10 +109,12 @@ void main() {
     await tester.tap(find.text('Guardar'));
     await tester.pumpAndSettle();
     expect(find.text('Tarea creada'), findsOneWidget);
+    expect(find.text('Preparar entrega'), findsOneWidget);
   });
 
   testWidgets('Cancelar vuelve a la lista sin mensaje', (tester) async {
-    await _pumpLocalApp(tester);
+    final repository = LocalTaskRepository();
+    await _pumpRepositoryApp(tester, repository);
     await tester.tap(find.text('Nueva tarea'));
     await tester.pumpAndSettle();
 
@@ -121,6 +123,7 @@ void main() {
 
     expect(find.text('Mis tareas'), findsOneWidget);
     expect(find.byType(SnackBar), findsNothing);
+    expect(await repository.getTasks(), hasLength(5));
   });
 
   testWidgets('muestra la lista y el detalle de una tarea', (tester) async {
@@ -157,13 +160,94 @@ void main() {
     expect(find.text('Mis tareas'), findsOneWidget);
   });
 
+  testWidgets('editar actualiza y eliminar confirma en la lista', (
+    tester,
+  ) async {
+    await _pumpLocalApp(tester);
+    await tester.tap(find.text('Especificar requisitos de TaskFlow'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.pumpAndSettle();
+    final titleField = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(titleField, 'Preparar entrega semanal');
+    await tester.tap(find.widgetWithText(FilledButton, 'Guardar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Preparar entrega semanal'), findsOneWidget);
+    expect(find.text('Tarea actualizada'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Eliminar tarea'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Eliminar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Mis tareas'), findsOneWidget);
+    expect(find.text('Preparar entrega semanal'), findsNothing);
+    expect(find.text('Tarea eliminada'), findsOneWidget);
+  });
+
+  testWidgets('muestra el error cuando fallan las escrituras', (tester) async {
+    await _pumpRepositoryApp(tester, _FailingTaskRepository());
+
+    await tester.tap(find.text('Nueva tarea'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, 'Nueva tarea');
+    await tester.enterText(
+      find.byType(TextFormField).at(1),
+      'Descripcion valida',
+    );
+    await tester.tap(find.byKey(const ValueKey('task-priority')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Alta').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Guardar'));
+    await tester.pumpAndSettle();
+    expect(find.text('No se pudo crear la tarea'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Especificar requisitos de TaskFlow'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.pumpAndSettle();
+    final titleField = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(titleField, 'Titulo editado');
+    await tester.tap(find.widgetWithText(FilledButton, 'Guardar'));
+    await tester.pumpAndSettle();
+    expect(find.text('No se pudo actualizar la tarea.'), findsOneWidget);
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.delete_outline));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Eliminar'));
+    await tester.pumpAndSettle();
+    expect(find.text('No se pudo eliminar la tarea.'), findsOneWidget);
+  });
+
   testWidgets('muestra cero coincidencias y permite limpiar filtros', (
     tester,
   ) async {
     await _pumpApp(tester, [
-      () async => [_task],
+      () async => [_task, _completedTask],
     ]);
     await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Solo pendientes'));
+    await tester.pumpAndSettle();
+    expect(find.text(_task.title), findsOneWidget);
+    expect(find.text(_completedTask.title), findsNothing);
+    await tester.tap(find.text('Solo pendientes'));
+    await tester.pumpAndSettle();
+    expect(find.text(_completedTask.title), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'sin coincidencias');
     await tester.pumpAndSettle();
@@ -305,6 +389,15 @@ const _task = Task(
   userId: 2,
 );
 
+const _completedTask = Task(
+  id: 2,
+  title: 'Entregar informe',
+  description: 'Revisar el informe final.',
+  priority: 'Baja',
+  isCompleted: true,
+  userId: 2,
+);
+
 Future<void> _pumpApp(
   WidgetTester tester,
   List<Future<List<Task>> Function()> responses,
@@ -322,6 +415,19 @@ Future<void> _pumpLocalApp(WidgetTester tester) async {
   await tester.pumpWidget(
     ChangeNotifierProvider<TasksViewModel>(
       create: (_) => TasksViewModel(LocalTaskRepository())..loadTasks(),
+      child: const TaskFlowApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> _pumpRepositoryApp(
+  WidgetTester tester,
+  TaskRepository repository,
+) async {
+  await tester.pumpWidget(
+    ChangeNotifierProvider<TasksViewModel>(
+      create: (_) => TasksViewModel(repository)..loadTasks(),
       child: const TaskFlowApp(),
     ),
   );
@@ -367,4 +473,26 @@ class _SequenceTaskRepository implements TaskRepository {
 
   @override
   void save(Task task) {}
+}
+
+class _FailingTaskRepository implements TaskRepository {
+  final LocalTaskRepository _delegate = LocalTaskRepository();
+
+  @override
+  Future<List<Task>> getTasks() => _delegate.getTasks();
+
+  @override
+  Future<Task> createTask(String title, String description, String priority) =>
+      Future<Task>.error(StateError('create failed'));
+
+  @override
+  Future<void> updateTask(Task task) =>
+      Future<void>.error(StateError('update failed'));
+
+  @override
+  Future<void> deleteTask(int id) =>
+      Future<void>.error(StateError('delete failed'));
+
+  @override
+  void save(Task task) => _delegate.save(task);
 }

@@ -51,7 +51,7 @@ class RemoteTaskRepository implements TaskRepository {
       isCompleted: false,
       userId: response.userId,
     );
-    _tasks = [..._tasks, task];
+    _tasks = [task, ..._tasks];
     return task;
   }
 

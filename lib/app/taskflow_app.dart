@@ -25,7 +25,7 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/settings',
       builder: (context, state) => SettingsScreen(
-        preferences: UserPreferences(SharedPreferencesAsync()),
+        preferences: SharedUserPreferences(SharedPreferencesAsync()),
       ),
     ),
   ],

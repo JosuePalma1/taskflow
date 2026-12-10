@@ -87,7 +87,16 @@ class TaskDetailScreen extends StatelessWidget {
       context: context,
       builder: (_) => _DeleteTaskDialog(task: task),
     );
-    if (deleted == true && context.mounted) context.pop();
+    if (deleted == true && context.mounted) {
+      final messenger = ScaffoldMessenger.of(context);
+      context.pop();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        messenger.removeCurrentSnackBar();
+        messenger.showSnackBar(
+          const SnackBar(content: Text('Tarea eliminada')),
+        );
+      });
+    }
   }
 }
 
