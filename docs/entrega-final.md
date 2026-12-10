@@ -3,10 +3,10 @@
 ## 1. Proyecto
 
 - Repositorio: https://github.com/JosuePalma1/taskflow
-- APK: el APK de depuración está en `build/app/outputs/flutter-apk/app-debug.apk` (126.429.071 bytes). Se entrega como archivo adjunto por separado; no hay un enlace público de descarga.
+- APK: el APK de depuración está en `build/app/outputs/flutter-apk/app-debug.apk` (126.429.071 bytes). La forma de entrega es adjuntarlo en la plataforma del curso; no hay un enlace público de descarga.
 - Problema que resuelve: TaskFlow reúne pendientes académicos en una lista para que el estudiante revise qué falta por hacer. Permite consultar el detalle, buscar por título y registrar cambios mientras se usa la aplicación.
 - Usuario objetivo: estudiante que organiza actividades y entregas académicas durante la semana.
-- Historial: al revisar la rama `main` en GitHub el 10 de diciembre de 2026, se encontraron 16 commits.
+- Historial: el historial remoto de `main` muestra al menos 16 commits del curso; se verificó en GitHub el 10 de diciembre de 2026.
 
 ## 2. Resultado de la aplicación
 
@@ -16,7 +16,7 @@ La lista presenta tareas recibidas de la API con su estado y prioridad.
 
 ![Detalle de una tarea](capturas/Captura%201.png)
 
-El detalle de muestra presenta “Leer documentación”, su descripción, prioridad Alta y estado pendiente; esta captura muestra `userId = 1`.
+El detalle de muestra presenta “Leer documentación”, su descripción, prioridad Alta y estado pendiente; esta captura corresponde a datos locales de ejemplo con `userId = 1`, mientras que la lista remota actual consulta `userId = 2`.
 
 ![Formulario con validación](capturas/Captura%202.png)
 
